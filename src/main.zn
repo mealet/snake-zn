@@ -7,29 +7,29 @@ use snake.config;
 use snake.game;
 
 fn main() {
-    @os[android] {
-        InitWindow(0, 0, "ZeenSnake");
-    } else {
-        InitWindow(SCREEN_W, SCREEN_H, "ZeenSnake");
-    }
+  @os[android] {
+    InitWindow(0, 0, "ZeenSnake");
+  } else {
+    InitWindow(SCREEN_W, SCREEN_H, "ZeenSnake");
+  }
 
-    SetTargetFPS(60);
-    SetRandomSeed(@as(u32, Time.now()));
-    SetExitKey(KEY_NULL);
+  SetTargetFPS(60);
+  SetRandomSeed(@as(u32, Time.now()));
+  SetExitKey(KEY_NULL);
 
-    let game = Game.spawn();
+  let game = Game.spawn();
 
-    while (!WindowShouldClose() && !game.quit) {
-        game.hotkeys();
-        game.input();
-        game.update(GetFrameTime());
+  while (!WindowShouldClose() && !game.quit) {
+    game.hotkeys();
+    game.input();
+    game.update(GetFrameTime());
 
-        BeginDrawing();
-        ClearBackground(FIELD);
-        game.draw();
-        EndDrawing();
-    }
+    BeginDrawing();
+    ClearBackground(FIELD);
+    game.draw();
+    EndDrawing();
+  }
 
-    game.audio.unload();
-    CloseWindow();
+  game.audio.unload();
+  CloseWindow();
 }

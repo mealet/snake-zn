@@ -17,104 +17,108 @@ const PITCH_STEP: f32 = 0.055;
 const PITCH_MAX: i32 = 8;
 
 pub struct Audio {
-    pub ready: bool,
-    pub eat: Sound,
-    pub gold: Sound,
-    pub death: Sound,
-    pub win: Sound,
-    pub move: Sound,
-    pub select: Sound,
-    pub pause: Sound,
-    pub resume: Sound,
+  pub ready: bool,
+  pub eat: Sound,
+  pub gold: Sound,
+  pub death: Sound,
+  pub win: Sound,
+  pub move: Sound,
+  pub select: Sound,
+  pub pause: Sound,
+  pub resume: Sound,
 
-    pub fn load() Audio {
-        InitAudioDevice();
+  pub fn load() Audio {
+    InitAudioDevice();
 
-        if (!IsAudioDeviceReady()) {
-            return Audio {
-                .ready = false,
-                .eat = @uninit(),
-                .gold = @uninit(),
-                .death = @uninit(),
-                .win = @uninit(),
-                .move = @uninit(),
-                .select = @uninit(),
-                .pause = @uninit(),
-                .resume = @uninit(),
-            };
-        }
-
-        return Audio {
-            .ready = true,
-            .eat = LoadSound(asset(EAT)),
-            .gold = LoadSound(asset(GOLD)),
-            .death = LoadSound(asset(DEATH)),
-            .win = LoadSound(asset(WIN)),
-            .move = LoadSound(asset(MOVE)),
-            .select = LoadSound(asset(SELECT)),
-            .pause = LoadSound(asset(PAUSE)),
-            .resume = LoadSound(asset(RESUME)),
-        };
+    if (!IsAudioDeviceReady()) {
+      return Audio {
+        .ready = false,
+        .eat = @uninit(),
+        .gold = @uninit(),
+        .death = @uninit(),
+        .win = @uninit(),
+        .move = @uninit(),
+        .select = @uninit(),
+        .pause = @uninit(),
+        .resume = @uninit(),
+      };
     }
 
-    pub fn unload(*const self) void {
-        if (!self.ready) {
-            return;
-        }
+    return Audio {
+      .ready = true,
+      .eat = LoadSound(asset(EAT)),
+      .gold = LoadSound(asset(GOLD)),
+      .death = LoadSound(asset(DEATH)),
+      .win = LoadSound(asset(WIN)),
+      .move = LoadSound(asset(MOVE)),
+      .select = LoadSound(asset(SELECT)),
+      .pause = LoadSound(asset(PAUSE)),
+      .resume = LoadSound(asset(RESUME)),
+    };
+  }
 
-        UnloadSound(self.eat);
-        UnloadSound(self.gold);
-        UnloadSound(self.death);
-        UnloadSound(self.win);
-        UnloadSound(self.move);
-        UnloadSound(self.select);
-        UnloadSound(self.pause);
-        UnloadSound(self.resume);
-
-        CloseAudioDevice();
+  pub fn unload(*const self) void {
+    if (!self.ready) {
+      return;
     }
 
-    pub fn eat_sound(*const self, combo: i32) void {
-        let boost = if (combo > PITCH_MAX) { PITCH_MAX } else { combo };
+    UnloadSound(self.eat);
+    UnloadSound(self.gold);
+    UnloadSound(self.death);
+    UnloadSound(self.win);
+    UnloadSound(self.move);
+    UnloadSound(self.select);
+    UnloadSound(self.pause);
+    UnloadSound(self.resume);
 
-        self.play(self.eat, 0.45, 1.0 + PITCH_STEP * @as(f32, boost));
+    CloseAudioDevice();
+  }
+
+  pub fn eat_sound(*const self, combo: i32) void {
+    let boost = if (combo > PITCH_MAX) {
+      PITCH_MAX
+    } else {
+      combo
+    };
+
+    self.play(self.eat, 0.45, 1.0 + PITCH_STEP * @as(f32, boost));
+  }
+
+  pub fn gold_sound(*const self) void {
+    self.play(self.gold, 0.55, 1.0);
+  }
+
+  pub fn death_sound(*const self) void {
+    self.play(self.death, 0.70, 1.0);
+  }
+
+  pub fn win_sound(*const self) void {
+    self.play(self.win, 0.70, 1.0);
+  }
+
+  pub fn move_sound(*const self) void {
+    self.play(self.move, 0.35, 1.0);
+  }
+
+  pub fn select_sound(*const self) void {
+    self.play(self.select, 0.55, 1.0);
+  }
+
+  pub fn pause_sound(*const self) void {
+    self.play(self.pause, 0.55, 1.0);
+  }
+
+  pub fn resume_sound(*const self) void {
+    self.play(self.resume, 0.55, 1.0);
+  }
+
+  fn play(*const self, sound: Sound, volume: f32, pitch: f32) void {
+    if (!self.ready) {
+      return;
     }
 
-    pub fn gold_sound(*const self) void {
-        self.play(self.gold, 0.55, 1.0);
-    }
-
-    pub fn death_sound(*const self) void {
-        self.play(self.death, 0.70, 1.0);
-    }
-
-    pub fn win_sound(*const self) void {
-        self.play(self.win, 0.70, 1.0);
-    }
-
-    pub fn move_sound(*const self) void {
-        self.play(self.move, 0.35, 1.0);
-    }
-
-    pub fn select_sound(*const self) void {
-        self.play(self.select, 0.55, 1.0);
-    }
-
-    pub fn pause_sound(*const self) void {
-        self.play(self.pause, 0.55, 1.0);
-    }
-
-    pub fn resume_sound(*const self) void {
-        self.play(self.resume, 0.55, 1.0);
-    }
-
-    fn play(*const self, sound: Sound, volume: f32, pitch: f32) void {
-        if (!self.ready) {
-            return;
-        }
-
-        SetSoundVolume(sound, volume);
-        SetSoundPitch(sound, pitch);
-        PlaySound(sound);
-    }
+    SetSoundVolume(sound, volume);
+    SetSoundPitch(sound, pitch);
+    PlaySound(sound);
+  }
 }
